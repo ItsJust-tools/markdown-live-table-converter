@@ -57,6 +57,10 @@ describe('exporters', () => {
 
   let getContextSpy: ReturnType<typeof vi.spyOn>;
   let canvasToBlobSpy: ReturnType<typeof vi.spyOn>;
+  // jsdom 31+ no longer provides working blob: URL helpers, so stub them for the
+  // image/canvas export paths (the Image src setter stub fires onload regardless).
+  const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+  const originalRevokeObjectURL = URL.revokeObjectURL.bind(URL);
 
   beforeEach(() => {
     toBlobMock.mockReset();
@@ -67,12 +71,16 @@ describe('exporters', () => {
     canvasToBlobSpy = vi
       .spyOn(HTMLCanvasElement.prototype, 'toBlob')
       .mockImplementation((cb) => cb(new Blob(['fake'], { type: 'image/png' })));
+    URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-object-url');
+    URL.revokeObjectURL = vi.fn();
   });
 
   afterEach(() => {
     document.body.innerHTML = '';
     getContextSpy?.mockRestore();
     canvasToBlobSpy?.mockRestore();
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
     vi.restoreAllMocks();
   });
 
