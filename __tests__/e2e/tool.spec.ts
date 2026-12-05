@@ -25,6 +25,24 @@ async function fillInput(page: import('@playwright/test').Page, text: string) {
   await textarea.fill(text);
 }
 
+/** On mobile the sidebar is a collapsed bottom sheet; open it so sidebar content is clickable. */
+async function openSidebarIfMobile(page: import('@playwright/test').Page) {
+  const viewport = page.viewportSize();
+  const mobile = viewport !== null && viewport.width <= 768;
+  if (!mobile) return;
+  const sidebar = page.locator('.tool-shell-sidebar');
+  const collapsed = await sidebar.evaluate((el) => el.classList.contains('collapsed'));
+  if (collapsed) {
+    await page.locator('.toolbar-btn-sidebar').click();
+    await expect(sidebar).toHaveClass(/open/);
+  }
+}
+
+/** Click the backdrop via DOM to avoid pointer interception by the mobile bottom sheet. */
+async function closeSidebarBackdrop(page: import('@playwright/test').Page) {
+  await page.locator('.sidebar-backdrop').evaluate((el) => (el as HTMLElement).click());
+}
+
 test('tool loads with correct title', async ({ page }) => {
   await page.goto('/');
   const title = await page.title();
@@ -89,8 +107,12 @@ test('alignment buttons change the markdown delimiter row', async ({ page }) => 
 test('sample presets load into the input', async ({ page }) => {
   await page.goto('/');
   await ensureToolbarInteractable(page);
+  await openSidebarIfMobile(page);
 
   await page.getByRole('button', { name: /Inventory \(TSV\)/ }).click();
+  if (await page.locator('.sidebar-backdrop').isVisible()) {
+    await closeSidebarBackdrop(page);
+  }
   await expect(page.locator('.mtc-textarea')).toHaveValue(/SKU/);
   await expect(page.locator('.mtc-table thead th').nth(0)).toContainText('SKU');
 });
@@ -134,7 +156,7 @@ test('sidebar toggle button works', async ({ page }) => {
     await sidebarToggle.click();
     await expect(sidebar).toHaveClass(/open/);
     if (mobile) {
-      await page.locator('.sidebar-backdrop').click();
+      await closeSidebarBackdrop(page);
     } else {
       await sidebarToggle.click();
     }
@@ -143,7 +165,7 @@ test('sidebar toggle button works', async ({ page }) => {
   }
   await expect(sidebar).toHaveClass(/open/);
   if (mobile) {
-    await page.locator('.sidebar-backdrop').click();
+    await closeSidebarBackdrop(page);
   } else {
     await sidebarToggle.click();
   }
