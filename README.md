@@ -37,13 +37,13 @@ state, so what you copy is exactly what you see.
 
 ## Keyboard shortcuts
 
-| Shortcut       | Action                      |
-| -------------- | --------------------------- |
-| `Mod+Shift+C`  | Copy the Markdown table     |
-| `Mod+Shift+P`  | Toggle padded columns       |
-| `Mod+Shift+A`  | Cycle the default alignment |
-| `Mod+Shift+L`  | Load the current sample     |
-| `Mod+Shift+X`  | Clear the input             |
+| Shortcut      | Action                      |
+| ------------- | --------------------------- |
+| `Mod+Shift+C` | Copy the Markdown table     |
+| `Mod+Shift+P` | Toggle padded columns       |
+| `Mod+Shift+A` | Cycle the default alignment |
+| `Mod+Shift+L` | Load the current sample     |
+| `Mod+Shift+X` | Clear the input             |
 
 ## Project structure
 
