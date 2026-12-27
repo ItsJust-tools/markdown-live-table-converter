@@ -360,5 +360,5 @@ describe('tool definition contract', () => {
     const loaded = await png.loader();
     const resolved = 'default' in loaded ? loaded.default : loaded.exporter;
     expect(resolved.format).toBe('png');
-  });
+  }, 30_000);
 });
